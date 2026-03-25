@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidade Ativa</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 10px; }
+        header { background: #2e7d32; color: white; padding: 15px; text-align: center; border-radius: 8px; }
+        .tabs { display: flex; margin: 15px 0; }
+        .tab { flex: 1; padding: 10px; text-align: center; background: #ddd; cursor: pointer; border-radius: 5px; margin: 0 2px; }
+        .tab.active { background: #2e7d32; color: white; }
+        .card { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        button { background: #2e7d32; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        .add-section { background: #fff; padding: 15px; border-radius: 8px; margin-top: 20px; }
+        input { width: 70%; padding: 8px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Comunidade Ativa</h1>
+    <small id="status">Sincronizado</small>
+</header>
+
+<div class="tabs">
+    <div id="btn-t" class="tab active" onclick="mudarAba('tarefas')">Tarefas</div>
+    <div id="btn-l" class="tab" onclick="mudarAba('lanches')">Lanches</div>
+</div>
+
+<div id="lista">Carregando...</div>
+
+<div class="add-section">
+    <input type="text" id="novoItem" placeholder="Novo item...">
+    <button onclick="adicionar()">+ Add</button>
+</div>
+
+<script>
+const URL_GOOGLE = "https://script.google.com/macros/s/AKfycbzi7t7y8Q-JIBNpCA_sBghKoxAPCvonf3AmW6BHt7AThYDlf0Tt--o3grM43tpbqX4/exec"; // <--- CERTIFIQUE-SE DE ATUALIZAR ESTA URL
+let abaAtual = 'tarefas';
+
+// Esta função é chamada automaticamente pelo Google
+function callback(dados) {
+    const itens = abaAtual === 'tarefas' ? dados.tarefas : dados.lanches;
+    const container = document.getElementById('lista');
+    container.innerHTML = "";
+
+    if (itens.length === 0) {
+        container.innerHTML = "<div class='card'>Tudo limpo por aqui!</div>";
+    } else {
+        itens.forEach(item => {
+            container.innerHTML += `
+                <div class="card">
+                    <span>${item}</span>
+                    <button onclick="topo('${item}')">Eu topo!</button>
+                </div>`;
+        });
+    }
+    document.getElementById('status').innerText = "Sincronizado";
+}
+
+function carregar() {
+    document.getElementById('status').innerText = "Buscando...";
+    const antigo = document.getElementById('script-google');
+    if (antigo) antigo.remove();
+
+    const script = document.createElement('script');
+    script.id = 'script-google';
+    // O timestamp (?t=) impede o navegador de usar uma cópia velha
+    script.src = URL_GOOGLE + "?t=" + new Date().getTime();
+    document.body.appendChild(script);
+}
+
+function adicionar() {
+    const input = document.getElementById('novoItem');
+    if (!input.value) return;
+    const script = document.createElement('script');
+    script.src = `${URL_GOOGLE}?acao=add&aba=${abaAtual}&item=${encodeURIComponent(input.value)}&t=${new Date().getTime()}`;
+    document.body.appendChild(script);
+    input.value = "";
+    document.getElementById('status').innerText = "Adicionando...";
+}
+
+function topo(item) {
+    const nome = prompt("Seu nome:");
+    if (!nome) return;
+    const script = document.createElement('script');
+    script.src = `${URL_GOOGLE}?aba=${abaAtual}&item=${encodeURIComponent(item)}&voluntario=${encodeURIComponent(nome)}&t=${new Date().getTime()}`;
+    document.body.appendChild(script);
+    document.getElementById('status').innerText = "Gravando...";
+}
+
+function mudarAba(aba) {
+    abaAtual = aba;
+    document.getElementById('btn-t').className = (aba === 'tarefas' ? 'tab active' : 'tab');
+    document.getElementById('btn-l').className = (aba === 'lanches' ? 'tab active' : 'tab');
+    carregar();
+}
+
+// Inicia o app assim que abre
+carregar();
+</script>
+</body>
+</html>
