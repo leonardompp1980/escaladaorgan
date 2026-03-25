@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comunidade Ativa</title>
+    <title>Escala da Organ</title>
     <style>
         body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 10px; }
         header { background: #2e7d32; color: white; padding: 15px; text-align: center; border-radius: 8px; }
@@ -19,7 +19,7 @@
 <body>
 
 <header>
-    <h1>Comunidade Ativa</h1>
+    <h1>Escala da Organ</h1>
     <small id="status">Sincronizado</small>
 </header>
 
@@ -61,14 +61,38 @@ function callback(dados) {
 
 function carregar() {
     document.getElementById('status').innerText = "Buscando...";
-    const antigo = document.getElementById('script-google');
+    
+    // Remove scripts de tentativas anteriores
+    const antigo = document.getElementById('script-dados');
     if (antigo) antigo.remove();
 
     const script = document.createElement('script');
-    script.id = 'script-google';
-    // O timestamp (?t=) impede o navegador de usar uma cópia velha
-    script.src = URL_GOOGLE + "?t=" + new Date().getTime();
+    script.id = 'script-dados';
+    // O segredo aqui é o "&callback=callback" no final da URL
+    script.src = URL_GOOGLE + "?callback=callback&t=" + new Date().getTime();
+    
     document.body.appendChild(script);
+}
+
+// Esta função PRECISA estar fora de qualquer outra para o navegador achar
+function callback(dados) {
+    console.log("Dados recebidos:", dados); // Para teste
+    const itens = abaAtual === 'tarefas' ? dados.tarefas : dados.lanches;
+    const container = document.getElementById('lista');
+    container.innerHTML = "";
+
+    if (!itens || itens.length === 0) {
+        container.innerHTML = "<div class='card'>Tudo limpo por aqui!</div>";
+    } else {
+        itens.forEach(item => {
+            container.innerHTML += `
+                <div class="card">
+                    <span>${item}</span>
+                    <button onclick="topo('${item}')">Eu topo!</button>
+                </div>`;
+        });
+    }
+    document.getElementById('status').innerText = "Sincronizado";
 }
 
 function adicionar() {
